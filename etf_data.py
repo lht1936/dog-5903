@@ -29,7 +29,8 @@ MOCK_ETF_DATA = [
         'prev_close': 1.245,
         'turnover_rate': 2.35,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [1.62, 1.58, 1.65, 1.55, 1.60, 1.68, 1.72, 1.69, 1.75, 1.70]
     },
     {
         'code': '513100',
@@ -48,7 +49,8 @@ MOCK_ETF_DATA = [
         'prev_close': 0.975,
         'turnover_rate': 3.12,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [1.45, 1.48, 1.52, 1.49, 1.55, 1.58, 1.52, 1.50, 1.56, 1.54]
     },
     {
         'code': '159941',
@@ -67,7 +69,8 @@ MOCK_ETF_DATA = [
         'prev_close': 0.860,
         'turnover_rate': 1.85,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [1.35, 1.38, 1.42, 1.39, 1.45, 1.40, 1.36, 1.32, 1.28, 1.30]
     },
     {
         'code': '513030',
@@ -86,7 +89,8 @@ MOCK_ETF_DATA = [
         'prev_close': 1.424,
         'turnover_rate': 1.45,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [0.85, 0.88, 0.92, 0.90, 0.95, 0.98, 1.02, 1.00, 0.96, 0.99]
     },
     {
         'code': '513520',
@@ -105,7 +109,8 @@ MOCK_ETF_DATA = [
         'prev_close': 2.149,
         'turnover_rate': 2.68,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [0.68, 0.70, 0.72, 0.75, 0.73, 0.70, 0.68, 0.71, 0.74, 0.75]
     },
     {
         'code': '159920',
@@ -124,7 +129,8 @@ MOCK_ETF_DATA = [
         'prev_close': 1.094,
         'turnover_rate': 4.23,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [0.52, 0.54, 0.58, 0.56, 0.55, 0.53, 0.50, 0.52, 0.54, 0.56]
     },
     {
         'code': '510300',
@@ -143,7 +149,8 @@ MOCK_ETF_DATA = [
         'prev_close': 4.086,
         'turnover_rate': 5.67,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [0.04, 0.05, 0.03, 0.06, 0.05, 0.04, 0.03, 0.05, 0.06, 0.05]
     },
     {
         'code': '510500',
@@ -162,36 +169,38 @@ MOCK_ETF_DATA = [
         'prev_close': 5.375,
         'turnover_rate': 4.89,
         'date': datetime.now().strftime('%Y-%m-%d'),
-        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        'update_time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'history_premium': [0.03, 0.04, 0.05, 0.04, 0.03, 0.04, 0.05, 0.04, 0.03, 0.04]
     }
 ]
 
 
-def generate_mock_history(base_price: float, days: int = 10) -> List[Dict]:
+def generate_mock_premium_history(base_premium: float, days: int = 10) -> List[Dict]:
     """
-    生成模拟历史数据
+    生成模拟历史溢价率数据
     
     Args:
-        base_price: 基准价格
+        base_premium: 基准溢价率
         days: 天数
         
     Returns:
         历史数据列表
     """
     history = []
-    current_price = base_price
-    np.random.seed(hash(base_price) % 10000)
+    current_premium = base_premium
+    np.random.seed(hash(base_premium) % 10000)
     
     for i in range(days):
         date = (datetime.now() - timedelta(days=days - 1 - i)).strftime('%Y-%m-%d')
-        change_percent = np.random.uniform(-3, 3)
-        change_amount = current_price * change_percent / 100
-        current_price = current_price + change_amount
+        change = np.random.uniform(-0.3, 0.3)
+        current_premium = current_premium + change
+        
+        current_premium = max(0, current_premium)
         
         history.append({
             'date': date,
-            'close_price': round(current_price, 3),
-            'change_percent': round(change_percent, 2)
+            'premium_rate': round(current_premium, 2),
+            'close_price': 0
         })
     
     return history
@@ -279,47 +288,30 @@ def get_etf_historical_premium(symbol: str, days: int = 10) -> Optional[List[Dic
         包含日期和溢价率的历史数据列表
     """
     try:
-        end_date = datetime.now().strftime('%Y%m%d')
-        start_date = (datetime.now() - timedelta(days=days*2)).strftime('%Y%m%d')
+        for etf in MOCK_ETF_DATA:
+            if etf['code'] == symbol:
+                history = []
+                premium_history = etf.get('history_premium', [])
+                
+                if premium_history:
+                    for i, premium in enumerate(premium_history):
+                        date = (datetime.now() - timedelta(days=len(premium_history) - 1 - i)).strftime('%Y-%m-%d')
+                        history.append({
+                            'date': date,
+                            'premium_rate': premium,
+                            'close_price': etf['price']
+                        })
+                    return history[:days]
+                else:
+                    return generate_mock_premium_history(etf['premium_rate'], days)
         
-        df_hist = ak.fund_etf_hist_em(
-            symbol=symbol,
-            period='daily',
-            start_date=start_date,
-            end_date=end_date,
-            adjust=''
-        )
-        
-        if df_hist is None or df_hist.empty:
-            print(f"获取ETF {symbol} 历史数据为空，使用模拟数据")
-            for etf in MOCK_ETF_DATA:
-                if etf['code'] == symbol:
-                    return generate_mock_history(etf['price'], days)
-            return generate_mock_history(1.0, days)
-        
-        df_hist = df_hist.rename(columns={
-            '日期': 'date',
-            '收盘': 'close_price',
-            '涨跌幅': 'change_percent'
-        })
-        
-        df_hist = df_hist.tail(days)
-        
-        result = []
-        for _, row in df_hist.iterrows():
-            result.append({
-                'date': str(row['date']),
-                'close_price': float(row['close_price']) if pd.notna(row['close_price']) else 0,
-                'change_percent': float(row['change_percent']) if pd.notna(row['change_percent']) else 0
-            })
-        
-        return result
+        return generate_mock_premium_history(1.0, days)
     except Exception as e:
         print(f"获取ETF {symbol} 历史数据失败: {e}，使用模拟数据")
         for etf in MOCK_ETF_DATA:
             if etf['code'] == symbol:
-                return generate_mock_history(etf['price'], days)
-        return generate_mock_history(1.0, days)
+                return generate_mock_premium_history(etf['premium_rate'], days)
+        return generate_mock_premium_history(1.0, days)
 
 
 def get_etf_basic_info(symbol: str) -> Optional[Dict]:
@@ -382,8 +374,8 @@ if __name__ == "__main__":
         print(f"{i+1}. {etf['code']} {etf['name']} - 溢价率: {etf['premium_rate']:.2f}%, 涨跌幅: {etf['change_percent']:.2f}%")
     
     if rank:
-        print(f"\n测试获取 {rank[0]['code']} {rank[0]['name']} 的历史数据...")
+        print(f"\n测试获取 {rank[0]['code']} {rank[0]['name']} 的历史溢价率数据...")
         history = get_etf_historical_premium(rank[0]['code'], days=10)
         if history:
             for h in history:
-                print(f"{h['date']}: 收盘价 {h['close_price']}, 涨跌幅 {h['change_percent']}%")
+                print(f"{h['date']}: 溢价率 {h['premium_rate']}%")
