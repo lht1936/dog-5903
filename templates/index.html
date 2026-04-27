@@ -356,7 +356,7 @@
                 
                 <div class="etf-stats" id="etfStats"></div>
                 
-                <h3 class="section-title">过去10天价格走势</h3>
+                <h3 class="section-title">过去10天溢价率走势</h3>
                 <div class="chart-container">
                     <canvas id="priceChart"></canvas>
                 </div>
@@ -533,21 +533,21 @@
             }
             
             const labels = history.map(item => item.date);
-            const prices = history.map(item => item.close_price);
+            const premiumRates = history.map(item => item.premium_rate);
             
             priceChart = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: '收盘价',
-                        data: prices,
-                        borderColor: '#667eea',
-                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        label: '溢价率(%)',
+                        data: premiumRates,
+                        borderColor: '#f5576c',
+                        backgroundColor: 'rgba(245, 87, 108, 0.1)',
                         borderWidth: 3,
                         fill: true,
                         tension: 0.4,
-                        pointBackgroundColor: '#667eea',
+                        pointBackgroundColor: '#f5576c',
                         pointBorderColor: '#fff',
                         pointBorderWidth: 2,
                         pointRadius: 5,
@@ -567,7 +567,7 @@
                             intersect: false,
                             callbacks: {
                                 label: function(context) {
-                                    return `收盘价: ${context.raw.toFixed(3)}`;
+                                    return `溢价率: ${context.raw.toFixed(2)}%`;
                                 }
                             }
                         }
@@ -587,7 +587,7 @@
                             display: true,
                             title: {
                                 display: true,
-                                text: '价格'
+                                text: '溢价率(%)'
                             },
                             grid: {
                                 color: 'rgba(0, 0, 0, 0.05)'
